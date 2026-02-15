@@ -1,0 +1,342 @@
+# =============================================================================
+# Finance Tracker - Taskfile
+# =============================================================================
+# Automatizacion de tareas de desarrollo y produccion.
+#
+# Uso:
+#   task --list        # Ver todas las tareas disponibles
+#   task setup         # Configuracion inicial
+#   task dev:start     # Levantar en desarrollo
+# =============================================================================
+
+version: "3"
+
+vars:
+  COMPOSE_DEV: docker compose
+  COMPOSE_PROD: docker compose -f docker-compose.prod.yml
+  BACKEND_CONTAINER: ft-backend
+  FRONTEND_CONTAINER: ft-web
+  DB_CONTAINER: ft-postgres
+  BACKUP_DIR: ./backups
+
+# =============================================================================
+# SETUP
+# =============================================================================
+tasks:
+  setup:
+    desc: "Configuracion inicial completa del proyecto"
+    cmds:
+      - echo "=== Finance Tracker - Setup Inicial ==="
+      - task: setup:env
+      - task: setup:dirs
+      - echo "=== Setup completado. Ejecuta 'task dev:start' para iniciar ==="
+
+  setup:env:
+    desc: "Crear archivo .env desde .env.example"
+    cmds:
+      - |
+        if [ ! -f .env ]; then
+          cp .env.example .env
+          echo ".env creado desde .env.example - Edita los valores antes de continuar"
+        else
+          echo ".env ya existe, no se sobreescribe"
+        fi
+    silent: true
+
+  setup:dirs:
+    desc: "Crear directorios necesarios"
+    cmds:
+      - mkdir -p {{.BACKUP_DIR}}
+    silent: true
+
+  install:
+    desc: "Instalar todas las dependencias (requiere Docker)"
+    cmds:
+      - echo "=== Construyendo imagenes Docker ==="
+      - "{{.COMPOSE_DEV}} build"
+      - echo "=== Dependencias instaladas ==="
+
+  # =============================================================================
+  # DESARROLLO
+  # =============================================================================
+  dev:start:
+    desc: "Levantar todos los servicios en desarrollo"
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d"
+      - echo ""
+      - echo "=== Servicios levantados ==="
+      - 'echo "  Backend:  http://localhost:8000"'
+      - 'echo "  Frontend: http://localhost:5173"'
+      - 'echo "  API Docs: http://localhost:8000/docs"'
+      - echo ""
+      - echo "Usa 'task dev:logs' para ver los logs"
+
+  dev:stop:
+    desc: "Detener todos los servicios de desarrollo"
+    cmds:
+      - "{{.COMPOSE_DEV}} down"
+
+  dev:restart:
+    desc: "Reiniciar todos los servicios de desarrollo"
+    cmds:
+      - "{{.COMPOSE_DEV}} restart"
+
+  dev:logs:
+    desc: "Ver logs de todos los servicios (follow)"
+    cmds:
+      - "{{.COMPOSE_DEV}} logs -f"
+
+  dev:backend:
+    desc: "Levantar solo el backend (+ postgres)"
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d postgres backend"
+      - 'echo "Backend: http://localhost:8000"'
+      - 'echo "API Docs: http://localhost:8000/docs"'
+
+  dev:frontend:
+    desc: "Levantar solo el frontend"
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d web"
+      - 'echo "Frontend: http://localhost:5173"'
+
+  dev:db:
+    desc: "Levantar solo la base de datos"
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d postgres"
+      - 'echo "PostgreSQL: localhost:5432"'
+
+  dev:shell:backend:
+    desc: "Abrir shell en el contenedor backend"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend bash"
+
+  dev:shell:frontend:
+    desc: "Abrir shell en el contenedor frontend"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec web sh"
+
+  dev:shell:db:
+    desc: "Abrir shell PostgreSQL (psql)"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec postgres psql -U ${POSTGRES_USER:-finance_user} -d ${POSTGRES_DB:-finance_tracker}"
+
+  dev:pgadmin:
+    desc: "Levantar pgAdmin para administrar la base de datos"
+    cmds:
+      - "{{.COMPOSE_DEV}} --profile tools up -d pgadmin"
+      - 'echo "pgAdmin: http://localhost:5050"'
+
+  # =============================================================================
+  # BASE DE DATOS
+  # =============================================================================
+  db:create:
+    desc: "Crear la base de datos"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec postgres createdb -U ${POSTGRES_USER:-finance_user} ${POSTGRES_DB:-finance_tracker} 2>/dev/null || echo 'Database ya existe'"
+
+  db:drop:
+    desc: "Eliminar la base de datos (DESTRUCTIVO)"
+    prompt: "Esto eliminara TODOS los datos. Continuar?"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec postgres dropdb -U ${POSTGRES_USER:-finance_user} ${POSTGRES_DB:-finance_tracker} --if-exists"
+      - echo "Database eliminada"
+
+  db:reset:
+    desc: "Resetear la base de datos (drop + create + migrate)"
+    prompt: "Esto eliminara TODOS los datos y recreara la DB. Continuar?"
+    cmds:
+      - task: db:drop
+      - task: db:create
+      - task: db:migrate
+      - echo "Database reseteada"
+
+  db:migrate:
+    desc: "Ejecutar migraciones Alembic"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend alembic upgrade head"
+
+  db:rollback:
+    desc: "Revertir ultima migracion Alembic"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend alembic downgrade -1"
+
+  db:migration:
+    desc: "Crear nueva migracion Alembic (usar: task db:migration -- 'descripcion')"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend alembic revision --autogenerate -m '{{.CLI_ARGS}}'"
+
+  db:seed:
+    desc: "Poblar la base de datos con datos de prueba"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend python -m app.seeds"
+
+  db:backup:
+    desc: "Crear backup de la base de datos"
+    cmds:
+      - mkdir -p {{.BACKUP_DIR}}
+      - |
+        TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+        {{.COMPOSE_DEV}} exec -T postgres pg_dump \
+          -U ${POSTGRES_USER:-finance_user} \
+          -d ${POSTGRES_DB:-finance_tracker} \
+          --clean --if-exists | gzip > {{.BACKUP_DIR}}/backup_${TIMESTAMP}.sql.gz
+        echo "Backup creado: {{.BACKUP_DIR}}/backup_${TIMESTAMP}.sql.gz"
+
+  db:restore:
+    desc: "Restaurar backup (usar: task db:restore -- archivo.sql.gz)"
+    prompt: "Esto sobreescribira los datos actuales. Continuar?"
+    cmds:
+      - |
+        if [ -z "{{.CLI_ARGS}}" ]; then
+          echo "Uso: task db:restore -- backups/backup_YYYYMMDD_HHMMSS.sql.gz"
+          echo ""
+          echo "Backups disponibles:"
+          ls -la {{.BACKUP_DIR}}/*.sql.gz 2>/dev/null || echo "  No hay backups disponibles"
+          exit 1
+        fi
+        gunzip -c {{.CLI_ARGS}} | {{.COMPOSE_DEV}} exec -T postgres psql \
+          -U ${POSTGRES_USER:-finance_user} \
+          -d ${POSTGRES_DB:-finance_tracker}
+        echo "Backup restaurado desde: {{.CLI_ARGS}}"
+
+  # =============================================================================
+  # TESTING
+  # =============================================================================
+  test:all:
+    desc: "Ejecutar todos los tests (backend + frontend)"
+    cmds:
+      - task: test:backend
+      - task: test:frontend
+
+  test:backend:
+    desc: "Ejecutar tests del backend (pytest)"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend pytest tests/ -v"
+
+  test:frontend:
+    desc: "Ejecutar tests del frontend"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec web npm test"
+
+  test:coverage:
+    desc: "Ejecutar tests con reporte de coverage"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend pytest tests/ --cov=app --cov-report=term-missing"
+      - "{{.COMPOSE_DEV}} exec web npm run test:coverage"
+
+  lint:backend:
+    desc: "Ejecutar linter en el backend (black + flake8)"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend black --check app/ tests/"
+      - "{{.COMPOSE_DEV}} exec backend flake8 app/ tests/"
+
+  lint:frontend:
+    desc: "Ejecutar linter en el frontend (ESLint)"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec web npm run lint"
+
+  format:
+    desc: "Formatear todo el codigo"
+    cmds:
+      - "{{.COMPOSE_DEV}} exec backend black app/ tests/"
+      - "{{.COMPOSE_DEV}} exec web npm run format 2>/dev/null || echo 'npm run format no configurado'"
+
+  # =============================================================================
+  # BUILD
+  # =============================================================================
+  build:all:
+    desc: "Construir todas las imagenes Docker"
+    cmds:
+      - task: build:backend
+      - task: build:frontend
+
+  build:backend:
+    desc: "Construir imagen Docker del backend"
+    cmds:
+      - "{{.COMPOSE_DEV}} build backend"
+
+  build:frontend:
+    desc: "Construir imagen Docker del frontend"
+    cmds:
+      - "{{.COMPOSE_DEV}} build web"
+
+  build:clean:
+    desc: "Limpiar imagenes Docker huerfanas"
+    cmds:
+      - docker image prune -f
+      - echo "Imagenes huerfanas eliminadas"
+
+  # =============================================================================
+  # PRODUCCION
+  # =============================================================================
+  prod:build:
+    desc: "Construir imagenes de produccion"
+    cmds:
+      - "{{.COMPOSE_PROD}} build"
+      - echo "Imagenes de produccion construidas"
+
+  prod:start:
+    desc: "Levantar servicios en modo produccion"
+    cmds:
+      - "{{.COMPOSE_PROD}} up -d"
+      - echo ""
+      - echo "=== Produccion levantada ==="
+      - 'echo "  App: http://localhost"'
+      - echo ""
+
+  prod:stop:
+    desc: "Detener servicios de produccion"
+    cmds:
+      - "{{.COMPOSE_PROD}} down"
+
+  prod:restart:
+    desc: "Reiniciar servicios de produccion"
+    cmds:
+      - "{{.COMPOSE_PROD}} restart"
+
+  prod:logs:
+    desc: "Ver logs de produccion (follow)"
+    cmds:
+      - "{{.COMPOSE_PROD}} logs -f"
+
+  prod:health:
+    desc: "Verificar estado de salud de los servicios"
+    cmds:
+      - |
+        echo "=== Health Check ==="
+        echo ""
+        echo "--- Contenedores ---"
+        {{.COMPOSE_PROD}} ps
+        echo ""
+        echo "--- Backend API ---"
+        curl -sf http://localhost:8000/health && echo " OK" || echo " FAIL"
+        echo ""
+        echo "--- Frontend ---"
+        curl -sf http://localhost/nginx-health && echo " OK" || echo " FAIL"
+
+  # =============================================================================
+  # LIMPIEZA
+  # =============================================================================
+  clean:
+    desc: "Limpiar archivos temporales"
+    cmds:
+      - find ./backend -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+      - find ./backend -name "*.pyc" -delete 2>/dev/null || true
+      - rm -rf ./backend/.pytest_cache
+      - rm -rf ./web/.vite
+      - echo "Archivos temporales limpiados"
+
+  clean:docker:
+    desc: "Limpiar todo Docker (contenedores, imagenes, volumenes)"
+    prompt: "Esto eliminara contenedores, imagenes y volumenes del proyecto. Continuar?"
+    cmds:
+      - "{{.COMPOSE_DEV}} down -v --rmi local --remove-orphans"
+      - docker image prune -f
+      - echo "Docker limpiado"
+
+  clean:deps:
+    desc: "Limpiar dependencias (node_modules, venv)"
+    cmds:
+      - rm -rf ./web/node_modules
+      - rm -rf ./backend/venv ./backend/.venv
+      - echo "Dependencias eliminadas. Ejecuta 'task install' para reinstalar"
