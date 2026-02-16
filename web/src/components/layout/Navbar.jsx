@@ -23,15 +23,15 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { label: 'Características', href: '#features' },
-    { label: 'Cómo funciona', href: '#how-it-works' },
+    { label: 'Caracteristicas', href: '#features' },
+    { label: 'Como funciona', href: '#how-it-works' },
   ];
 
   return (
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-white/90 backdrop-blur-lg shadow-md'
+          ? 'bg-white/95 backdrop-blur-md shadow-card'
           : 'bg-transparent'
       }`}
     >
@@ -39,10 +39,14 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link to={ROUTES.HOME} className="flex items-center gap-2">
-            <Wallet className={`h-7 w-7 ${isScrolled ? 'text-primary-600' : 'text-white'}`} />
+            <Wallet
+              className={`h-7 w-7 transition-colors ${
+                isScrolled ? 'text-primary' : 'text-white'
+              }`}
+            />
             <span
-              className={`text-xl font-bold ${
-                isScrolled ? 'gradient-text' : 'text-white'
+              className={`text-xl font-bold transition-colors ${
+                isScrolled ? 'text-dark' : 'text-white'
               }`}
             >
               Finance Tracker
@@ -56,8 +60,10 @@ export default function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary-400 ${
-                    isScrolled ? 'text-gray-600' : 'text-white/80'
+                  className={`text-sm font-medium transition-colors ${
+                    isScrolled
+                      ? 'text-bodytext hover:text-primary'
+                      : 'text-white/80 hover:text-white'
                   }`}
                 >
                   {link.label}
@@ -72,16 +78,22 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <Button variant="ghost" size="sm" onClick={handleLogout}>
-                  Cerrar sesión
+                  Cerrar sesion
                 </Button>
               </div>
             ) : (
               <div className="flex items-center gap-3">
                 <Link to={ROUTES.LOGIN}>
-                  <Button variant={isScrolled ? 'outline' : 'ghost'} size="sm"
-                    className={!isScrolled ? 'text-white border-white/30 hover:bg-white/10' : ''}
+                  <Button
+                    variant={isScrolled ? 'outline' : 'ghost'}
+                    size="sm"
+                    className={
+                      !isScrolled
+                        ? 'text-white border-white/30 hover:bg-white/10 hover:text-white'
+                        : ''
+                    }
                   >
-                    Iniciar sesión
+                    Iniciar sesion
                   </Button>
                 </Link>
                 <Link to={ROUTES.REGISTER}>
@@ -100,9 +112,17 @@ export default function Navbar() {
             aria-label="Toggle menu"
           >
             {isMobileMenuOpen ? (
-              <X className={`h-6 w-6 ${isScrolled ? 'text-gray-700' : 'text-white'}`} />
+              <X
+                className={`h-6 w-6 ${
+                  isScrolled ? 'text-dark' : 'text-white'
+                }`}
+              />
             ) : (
-              <Menu className={`h-6 w-6 ${isScrolled ? 'text-gray-700' : 'text-white'}`} />
+              <Menu
+                className={`h-6 w-6 ${
+                  isScrolled ? 'text-dark' : 'text-white'
+                }`}
+              />
             )}
           </button>
         </div>
@@ -110,23 +130,26 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white shadow-lg border-t border-gray-100 animate-slideUp">
+        <div className="md:hidden bg-white shadow-card border-t border-border animate-slideDown">
           <div className="px-4 py-4 space-y-3">
             {!isAuthenticated &&
               navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="block text-gray-600 hover:text-primary-600 font-medium py-2"
+                  className="block text-bodytext hover:text-primary font-medium py-2"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {link.label}
                 </a>
               ))}
-            <div className="pt-3 border-t border-gray-100 space-y-2">
+            <div className="pt-3 border-t border-border space-y-2">
               {isAuthenticated ? (
                 <>
-                  <Link to={ROUTES.DASHBOARD} onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link
+                    to={ROUTES.DASHBOARD}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
                     <Button variant="primary" fullWidth>
                       Dashboard
                     </Button>
@@ -139,17 +162,23 @@ export default function Navbar() {
                       setIsMobileMenuOpen(false);
                     }}
                   >
-                    Cerrar sesión
+                    Cerrar sesion
                   </Button>
                 </>
               ) : (
                 <>
-                  <Link to={ROUTES.LOGIN} onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link
+                    to={ROUTES.LOGIN}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
                     <Button variant="outline" fullWidth>
-                      Iniciar sesión
+                      Iniciar sesion
                     </Button>
                   </Link>
-                  <Link to={ROUTES.REGISTER} onClick={() => setIsMobileMenuOpen(false)}>
+                  <Link
+                    to={ROUTES.REGISTER}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
                     <Button variant="primary" fullWidth>
                       Registrarse
                     </Button>

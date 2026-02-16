@@ -1,24 +1,25 @@
 import { Wallet } from 'lucide-react';
 
 const footerLinks = {
-  Producto: ['Características', 'Precios', 'Seguridad', 'FAQ'],
-  Compañía: ['Sobre nosotros', 'Blog', 'Contacto'],
-  Legal: ['Privacidad', 'Términos', 'Cookies'],
+  Producto: ['Caracteristicas', 'Precios', 'Seguridad', 'FAQ'],
+  Compania: ['Sobre nosotros', 'Blog', 'Contacto'],
+  Legal: ['Privacidad', 'Terminos', 'Cookies'],
 };
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer className="bg-dark text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <Wallet className="h-6 w-6 text-primary-400" />
+              <Wallet className="h-6 w-6 text-primary" />
               <span className="text-lg font-bold">Finance Tracker</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Gestiona tus finanzas de forma automática. Lee tus SMS bancarios y organiza tu dinero.
+              Gestiona tus finanzas de forma automatica. Lee tus SMS bancarios y
+              organiza tu dinero.
             </p>
           </div>
 
@@ -45,16 +46,23 @@ export default function Footer() {
         </div>
 
         {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="mt-12 pt-8 border-t border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-gray-500">
-            &copy; {new Date().getFullYear()} Finance Tracker. Todos los derechos reservados.
+            &copy; {new Date().getFullYear()} Finance Tracker. Todos los
+            derechos reservados.
           </p>
           <div className="flex gap-6">
-            <a href="#" className="text-sm text-gray-500 hover:text-gray-300 transition-colors">
+            <a
+              href="#"
+              className="text-sm text-gray-500 hover:text-gray-300 transition-colors"
+            >
               Privacidad
             </a>
-            <a href="#" className="text-sm text-gray-500 hover:text-gray-300 transition-colors">
-              Términos
+            <a
+              href="#"
+              className="text-sm text-gray-500 hover:text-gray-300 transition-colors"
+            >
+              Terminos
             </a>
           </div>
         </div>

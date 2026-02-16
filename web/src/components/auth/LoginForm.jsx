@@ -23,8 +23,9 @@ export default function LoginForm() {
 
     const newErrors = {};
     if (!validateRequired(email)) newErrors.email = 'El email es requerido';
-    else if (!validateEmail(email)) newErrors.email = 'Ingresa un email válido';
-    if (!validateRequired(password)) newErrors.password = 'La contraseña es requerida';
+    else if (!validateEmail(email)) newErrors.email = 'Ingresa un email valido';
+    if (!validateRequired(password))
+      newErrors.password = 'La contrasena es requerida';
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -47,16 +48,21 @@ export default function LoginForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Iniciar Sesión</h1>
-        <p className="mt-2 text-gray-500">Ingresa a tu cuenta para continuar</p>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-dark">Iniciar Sesion</h1>
+        <p className="mt-2 text-bodytext">Ingresa a tu cuenta para continuar</p>
       </div>
 
       {apiError && (
-        <Alert type="error" message={apiError} onClose={() => setApiError('')} className="mb-6" />
+        <Alert
+          type="error"
+          message={apiError}
+          onClose={() => setApiError('')}
+          className="mb-6"
+        />
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Email"
           type="email"
@@ -68,10 +74,10 @@ export default function LoginForm() {
           autoComplete="email"
         />
         <Input
-          label="Contraseña"
+          label="Contrasena"
           type="password"
           icon={Lock}
-          placeholder="••••••••"
+          placeholder="********"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
@@ -79,20 +85,26 @@ export default function LoginForm() {
         />
 
         <div className="flex justify-end">
-          <a href="#" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-            ¿Olvidaste tu contraseña?
+          <a
+            href="#"
+            className="text-sm text-primary hover:text-primary-700 font-medium"
+          >
+            Olvidaste tu contrasena?
           </a>
         </div>
 
         <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
-          Iniciar Sesión
+          Iniciar Sesion
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-500">
-        ¿No tienes cuenta?{' '}
-        <Link to={ROUTES.REGISTER} className="text-primary-600 hover:text-primary-700 font-semibold">
-          Regístrate
+      <p className="mt-6 text-center text-sm text-bodytext">
+        No tienes cuenta?{' '}
+        <Link
+          to={ROUTES.REGISTER}
+          className="text-primary hover:text-primary-700 font-semibold"
+        >
+          Registrate
         </Link>
       </p>
     </div>

@@ -8,8 +8,8 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
-  TRANSACTIONS: '/transactions',
-  STATS: '/stats',
+  TRANSACTIONS: '/dashboard/transactions',
+  STATS: '/dashboard/stats',
 };
 
 export const MESSAGES = {

@@ -2,41 +2,53 @@ import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 const config = {
   success: {
-    bg: 'bg-success-50 border-success-500',
-    text: 'text-success-700',
+    bg: 'bg-lightsuccess',
+    text: 'text-success',
     Icon: CheckCircle,
   },
   error: {
-    bg: 'bg-error-50 border-error-500',
-    text: 'text-error-700',
+    bg: 'bg-lighterror',
+    text: 'text-error',
     Icon: XCircle,
   },
   warning: {
-    bg: 'bg-warning-50 border-warning-500',
-    text: 'text-warning-700',
+    bg: 'bg-lightwarning',
+    text: 'text-warning',
     Icon: AlertTriangle,
   },
   info: {
-    bg: 'bg-blue-50 border-blue-500',
-    text: 'text-blue-700',
+    bg: 'bg-lightinfo',
+    text: 'text-info',
     Icon: Info,
   },
 };
 
-export default function Alert({ type = 'info', message, onClose, className = '' }) {
-  const { bg, text, Icon } = config[type];
+/**
+ * Alert component inspired by Tailwind Admin template.
+ * @param {{ type?: 'success'|'error'|'warning'|'info', message?: string, onClose?: () => void }} props
+ */
+export default function Alert({
+  type = 'info',
+  message,
+  onClose,
+  className = '',
+}) {
+  const { bg, text, Icon } = config[type] || config.info;
 
   if (!message) return null;
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-lg border-l-4 p-4 ${bg} ${text} ${className}`}
+      className={`flex items-center gap-3 rounded-lg p-4 ${bg} ${text} ${className}`}
       role="alert"
     >
       <Icon className="h-5 w-5 flex-shrink-0" />
-      <p className="flex-1 text-sm">{message}</p>
+      <p className="flex-1 text-sm font-medium">{message}</p>
       {onClose && (
-        <button onClick={onClose} className="flex-shrink-0 hover:opacity-70 transition-opacity">
+        <button
+          onClick={onClose}
+          className="flex-shrink-0 hover:opacity-70 transition-opacity"
+        >
           <X className="h-4 w-4" />
         </button>
       )}

@@ -10,20 +10,53 @@
   }
 
   body {
-    @apply bg-gray-50 text-gray-900 font-sans;
+    @apply bg-white text-dark font-sans text-sm;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-dark font-semibold;
+  }
+
+  input::placeholder {
+    @apply text-bodytext/60;
+  }
+
+  button {
+    cursor: pointer;
   }
 }
 
-@layer utilities {
+@layer components {
   .gradient-primary {
-    @apply bg-gradient-to-br from-primary-600 via-primary-700 to-secondary-700;
+    @apply bg-gradient-to-br from-primary via-primary-700 to-secondary;
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent;
   }
 
   .glass-effect {
     @apply bg-white/70 backdrop-blur-lg border border-white/20;
   }
+}
+
+@layer utilities {
+  .text-ld {
+    @apply text-dark dark:text-white;
+  }
+}
+
+/* Custom scrollbar for sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #dfe5ef;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #c0c7d3;
 }

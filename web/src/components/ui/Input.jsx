@@ -1,5 +1,9 @@
 import { forwardRef } from 'react';
 
+/**
+ * Input component inspired by Tailwind Admin template.
+ * @param {{ label?: string, error?: string, icon?: React.ComponentType }} props
+ */
 const Input = forwardRef(function Input(
   { label, type = 'text', error, icon: Icon, id, className = '', ...rest },
   ref
@@ -9,14 +13,17 @@ const Input = forwardRef(function Input(
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label
+          htmlFor={inputId}
+          className="block text-sm font-medium text-dark mb-2"
+        >
           {label}
         </label>
       )}
       <div className="relative">
         {Icon && (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Icon className="h-5 w-5 text-gray-400" />
+            <Icon className="h-5 w-5 text-bodytext/60" />
           </div>
         )}
         <input
@@ -24,15 +31,16 @@ const Input = forwardRef(function Input(
           id={inputId}
           type={type}
           className={`
-            block w-full rounded-lg border px-4 py-2.5 text-gray-900
-            transition-all duration-200
-            placeholder:text-gray-400
-            focus:outline-none focus:ring-2 focus:ring-offset-0
+            flex h-10 w-full rounded-lg border bg-transparent px-3 py-2 text-sm
+            placeholder:text-bodytext/50
+            transition-colors duration-200
+            focus:outline-none focus:border-primary focus:ring-0
+            disabled:cursor-not-allowed disabled:opacity-50
             ${Icon ? 'pl-10' : ''}
             ${
               error
-                ? 'border-error-500 focus:border-error-500 focus:ring-error-500/20'
-                : 'border-gray-300 focus:border-primary-500 focus:ring-primary-500/20'
+                ? 'border-error focus:border-error'
+                : 'border-border focus:border-primary'
             }
           `}
           aria-invalid={!!error}
@@ -41,7 +49,11 @@ const Input = forwardRef(function Input(
         />
       </div>
       {error && (
-        <p id={`${inputId}-error`} className="mt-1.5 text-sm text-error-600" role="alert">
+        <p
+          id={`${inputId}-error`}
+          className="mt-1.5 text-sm text-error"
+          role="alert"
+        >
           {error}
         </p>
       )}

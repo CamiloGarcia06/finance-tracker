@@ -2,21 +2,30 @@ import { forwardRef } from 'react';
 import { Loader2 } from 'lucide-react';
 
 const variants = {
-  primary:
-    'bg-primary-600 hover:bg-primary-700 text-white shadow-sm hover:shadow active:scale-[0.98]',
-  secondary:
-    'bg-secondary-600 hover:bg-secondary-700 text-white shadow-sm hover:shadow active:scale-[0.98]',
+  primary: 'bg-primary text-white hover:bg-primary-700 shadow-btn',
+  secondary: 'bg-secondary text-white hover:bg-secondary-700 shadow-btn',
+  success: 'bg-success text-white hover:bg-success-700 shadow-btn',
+  warning: 'bg-warning text-white hover:bg-warning-700 shadow-btn',
+  error: 'bg-error text-white hover:bg-error-700 shadow-btn',
+  info: 'bg-info text-white hover:bg-info-700 shadow-btn',
   outline:
-    'border-2 border-primary-600 text-primary-600 hover:bg-primary-50 active:scale-[0.98]',
-  ghost: 'text-primary-600 hover:bg-primary-50',
+    'border border-primary text-primary bg-transparent hover:bg-primary hover:text-white',
+  ghost: 'text-primary hover:bg-lightprimary',
+  lightprimary: 'bg-lightprimary text-primary hover:bg-primary hover:text-white',
+  lightsecondary: 'bg-lightsecondary text-secondary hover:bg-secondary hover:text-white',
+  lightsuccess: 'bg-lightsuccess text-success hover:bg-success hover:text-white',
 };
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-base',
-  lg: 'px-6 py-3 text-lg',
+  sm: 'h-9 px-3 text-sm rounded-md',
+  md: 'h-10 px-5 py-2 text-sm rounded-md',
+  lg: 'h-11 px-8 text-base rounded-md',
 };
 
+/**
+ * Button component inspired by Tailwind Admin template.
+ * @param {{ variant?: string, size?: string, fullWidth?: boolean, isLoading?: boolean }} props
+ */
 const Button = forwardRef(function Button(
   {
     children,
@@ -37,12 +46,13 @@ const Button = forwardRef(function Button(
       type={type}
       disabled={disabled || isLoading}
       className={`
-        inline-flex items-center justify-center gap-2 rounded-lg font-medium
-        transition-all duration-200
-        focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2
-        disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100
-        ${variants[variant]}
-        ${sizes[size]}
+        inline-flex items-center justify-center gap-2 whitespace-nowrap
+        font-medium transition-colors duration-200
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2
+        disabled:pointer-events-none disabled:opacity-50
+        active:scale-[0.98]
+        ${variants[variant] || variants.primary}
+        ${sizes[size] || sizes.md}
         ${fullWidth ? 'w-full' : ''}
         ${className}
       `}

@@ -4,7 +4,10 @@ import { ROUTES } from '@/utils/constants';
 import Landing from '@/pages/Landing';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
-import Dashboard from '@/pages/Dashboard';
+import DashboardLayout from '@/components/dashboard/DashboardLayout';
+import DashboardHome from '@/pages/Dashboard/index';
+import Transactions from '@/pages/Dashboard/Transactions';
+import Stats from '@/pages/Dashboard/Stats';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -32,14 +35,22 @@ export default function App() {
           <Route path={ROUTES.HOME} element={<Landing />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.REGISTER} element={<Register />} />
+
+          {/* Protected dashboard routes */}
           <Route
-            path={ROUTES.DASHBOARD}
+            path="/dashboard"
             element={
               <ProtectedRoute>
-                <Dashboard />
+                <DashboardLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<DashboardHome />} />
+            <Route path="transactions" element={<Transactions />} />
+            <Route path="stats" element={<Stats />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
